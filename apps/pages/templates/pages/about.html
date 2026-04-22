@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}About Us — Evolution{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section style="background:var(--card);border-bottom:1px solid var(--border);padding:5rem 0">
+  <div class="container">
+    <p style="font-family:var(--font-head);font-size:.7rem;letter-spacing:.2em;color:var(--accent);margin-bottom:1rem">OUR STORY</p>
+    <h1 style="font-size:clamp(2rem,6vw,4rem);line-height:1.1;margin-bottom:1.5rem;max-width:700px">
+      Built by gamers.<br><span style="color:var(--accent)">For gamers.</span>
+    </h1>
+    <p style="color:var(--muted);font-size:1.05rem;max-width:560px;line-height:1.8">
+      Evolution started as a small operation in Birmingham in 2018 with a simple mission —
+      to give serious gamers access to the best titles and hardware without the corporate runaround.
+    </p>
+  </div>
+</section>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stats-bar__inner container">
+    <div class="stat-item"><span class="stat-num" data-target="150">0</span><div class="stat-lbl">Products</div></div>
+    <div class="stat-item"><span class="stat-num" data-target="12400">0</span><div class="stat-lbl">Customers served</div></div>
+    <div class="stat-item"><span class="stat-num" data-target="50000">0</span><div class="stat-lbl">Orders fulfilled</div></div>
+    <div class="stat-item"><span class="stat-num" data-target="8">0</span><div class="stat-lbl">Years in business</div></div>
+  </div>
+</div>
+
+<!-- Mission -->
+<section class="section container">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center">
+    <div>
+      <h2 class="section__title">Our mission</h2>
+      <p style="color:var(--muted);line-height:1.8;margin-bottom:1rem">
+        We believe gaming is more than entertainment — it is culture, community, and craft.
+        Every product we stock is chosen because we would buy it ourselves.
+      </p>
+      <p style="color:var(--muted);line-height:1.8;margin-bottom:1.5rem">
+        No filler stock. No inflated prices. No compromise on quality.
+        From day-one PS5 exclusives to professional-grade peripherals — if it belongs in a serious setup, it belongs on Evolution.
+      </p>
+      <a href="{% url 'store:game_list' %}" class="btn btn--accent">Browse the store</a>
+    </div>
+    <div class="card-box" style="padding:2rem">
+      <div style="display:flex;flex-direction:column;gap:1.25rem">
+        {% for item in values %}
+          <div style="display:flex;gap:1rem;align-items:flex-start">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(0,255,194,.1);border:1px solid rgba(0,255,194,.2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.9rem">{{ item.icon }}</div>
+            <div>
+              <p style="font-family:var(--font-head);font-size:.82rem;margin-bottom:.2rem">{{ item.title }}</p>
+              <p style="font-size:.85rem;color:var(--muted)">{{ item.text }}</p>
+            </div>
+          </div>
+        {% empty %}
+          <div style="display:flex;gap:1rem;align-items:flex-start">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(0,255,194,.1);border:1px solid rgba(0,255,194,.2);flex-shrink:0"></div>
+            <div><p style="font-family:var(--font-head);font-size:.82rem;margin-bottom:.2rem">Curated selection</p><p style="font-size:.85rem;color:var(--muted)">Every product hand-picked by our team</p></div>
+          </div>
+          <div style="display:flex;gap:1rem;align-items:flex-start">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(0,255,194,.1);border:1px solid rgba(0,255,194,.2);flex-shrink:0"></div>
+            <div><p style="font-family:var(--font-head);font-size:.82rem;margin-bottom:.2rem">Secure payments</p><p style="font-size:.85rem;color:var(--muted)">Stripe-powered, end-to-end encrypted</p></div>
+          </div>
+          <div style="display:flex;gap:1rem;align-items:flex-start">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(0,255,194,.1);border:1px solid rgba(0,255,194,.2);flex-shrink:0"></div>
+            <div><p style="font-family:var(--font-head);font-size:.82rem;margin-bottom:.2rem">Community reviews</p><p style="font-size:.85rem;color:var(--muted)">Real ratings from verified customers</p></div>
+          </div>
+          <div style="display:flex;gap:1rem;align-items:flex-start">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(0,255,194,.1);border:1px solid rgba(0,255,194,.2);flex-shrink:0"></div>
+            <div><p style="font-family:var(--font-head);font-size:.82rem;margin-bottom:.2rem">Fast dispatch</p><p style="font-size:.85rem;color:var(--muted)">Same-day dispatch on orders before 2pm</p></div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Timeline -->
+<section class="section container" style="padding-top:0">
+  <h2 class="section__title">Our journey</h2>
+  <div class="about-timeline mt-3">
+    <div class="timeline-item">
+      <div class="timeline-year">2018</div>
+      <div class="timeline-title">Evolution founded</div>
+      <div class="timeline-text">Launched from a bedroom in Birmingham with 200 products and a dream. First 100 orders fulfilled by hand.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2019</div>
+      <div class="timeline-title">First warehouse</div>
+      <div class="timeline-text">Moved into our first dedicated fulfilment space. Stock expanded to 500+ products across all major platforms.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2020</div>
+      <div class="timeline-title">Hardware division launched</div>
+      <div class="timeline-text">Added PCs, peripherals and accessories. Reached 5,000 customers despite a challenging year for retail.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2022</div>
+      <div class="timeline-title">Community reviews platform</div>
+      <div class="timeline-text">Launched verified customer reviews. Over 3,000 reviews submitted in the first six months.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2024</div>
+      <div class="timeline-title">Full e-commerce relaunch</div>
+      <div class="timeline-text">New platform with Stripe payments, real-time stock, and a completely redesigned experience.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2026</div>
+      <div class="timeline-title">The Evolution continues</div>
+      <div class="timeline-text">12,000+ customers, 50,000+ orders fulfilled, and still growing. Thank you for being part of it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section container" style="padding-top:0;text-align:center">
+  <div class="card-box" style="padding:3rem 2rem">
+    <h2 style="margin-bottom:1rem">Ready to level up?</h2>
+    <p class="text-muted" style="margin-bottom:2rem;max-width:440px;margin-left:auto;margin-right:auto">Browse our full catalogue of games, hardware, and accessories.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="{% url 'store:game_list' %}" class="btn btn--accent">Shop games</a>
+      <a href="{% url 'pages:contact' %}" class="btn btn--ghost">Contact us</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  // Reveal all timeline items using IntersectionObserver
+  const items = document.querySelectorAll('.timeline-item');
+
+  if (!items.length) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateX(0)';
+        entry.target.style.transition = 'opacity .6s ease, transform .6s ease';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.15,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  items.forEach((item, i) => {
+    // Reset to hidden first
+    item.style.opacity = '0';
+    item.style.transform = 'translateX(-20px)';
+    item.style.transition = 'none';
+    // Stagger the transition delay per item
+    item.style.transitionDelay = `${i * 0.1}s`;
+    observer.observe(item);
+  });
+
+  // Stat counters
+  const statEls = document.querySelectorAll('.stat-num[data-target]');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const target = parseInt(el.dataset.target);
+      const duration = 1600;
+      let startTime = null;
+      function step(ts) {
+        if (!startTime) startTime = ts;
+        const progress = Math.min((ts - startTime) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(ease * target).toLocaleString();
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+      counterObserver.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+
+  statEls.forEach(el => counterObserver.observe(el));
+
+});
+</script>
+{% endblock %}

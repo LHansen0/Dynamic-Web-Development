@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} — Staff{% endblock %}
+
+{% block extra_css %}
+<style>
+  .staff-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: .7rem 1rem;
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: .95rem;
+    transition: border-color var(--ease);
+  }
+  .staff-input:focus { outline: none; border-color: var(--accent); }
+  textarea.staff-input { resize: vertical; min-height: 100px; }
+  select.staff-input option { background: var(--surface); color: var(--text); }
+  .check-row { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+  .check-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; cursor: pointer; }
+  .check-row label { font-size: .9rem; color: var(--text); cursor: pointer; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container section" style="max-width:720px;margin:0 auto">
+
+  <p class="text-muted" style="font-size:.82rem;margin-bottom:1.5rem">
+    <a href="{% url 'accounts:staff_dashboard' %}">Dashboard</a> &rsaquo;
+    <a href="{% url 'accounts:staff_products' %}">Products</a> &rsaquo;
+    {{ action }}
+  </p>
+
+  <h1 style="font-size:1.4rem;margin-bottom:2rem">{{ action }}</h1>
+
+  <div class="card-box">
+    <form method="POST" action="" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div style="background:var(--danger-bg);color:var(--danger-text);padding:.75rem 1rem;border-radius:var(--radius);margin-bottom:1.25rem;font-size:.88rem">
+          {{ form.non_field_errors|join:", " }}
+        </div>
+      {% endif %}
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+
+        <!-- Name (full width) -->
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Product name *</label>
+          <input
+            type="text"
+            name="name"
+            class="staff-input"
+            value="{{ form.name.value|default:'' }}"
+            required
+            placeholder="e.g. Elden Ring"
+          >
+          {% if form.name.errors %}<p class="form-error">{{ form.name.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label>Category *</label>
+          <select name="category" class="staff-input" required>
+            <option value="">— Select category —</option>
+            {% for choice in form.fields.category.queryset %}
+              <option value="{{ choice.pk }}"
+                {% if form.category.value|stringformat:"s" == choice.pk|stringformat:"s" %}selected{% endif %}>
+                {{ choice.name }}
+              </option>
+            {% endfor %}
+          </select>
+          {% if form.category.errors %}<p class="form-error">{{ form.category.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <!-- Genre -->
+        <div class="form-group">
+          <label>Genre</label>
+          <select name="genre" class="staff-input">
+            <option value="">— Select genre —</option>
+            {% for val, label in form.fields.genre.choices %}
+              {% if val %}
+                <option value="{{ val }}" {% if form.genre.value == val %}selected{% endif %}>{{ label }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+          {% if form.genre.errors %}<p class="form-error">{{ form.genre.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <!-- Price -->
+        <div class="form-group">
+          <label>Price (&pound;) *</label>
+          <input
+            type="number"
+            name="price"
+            class="staff-input"
+            step="0.01"
+            min="0"
+            value="{{ form.price.value|default:'' }}"
+            required
+            placeholder="0.00"
+          >
+          {% if form.price.errors %}<p class="form-error">{{ form.price.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <!-- Sale price -->
+        <div class="form-group">
+          <label>Sale price (&pound;) <span class="text-muted" style="font-size:.78rem">optional</span></label>
+          <input
+            type="number"
+            name="sale_price"
+            class="staff-input"
+            step="0.01"
+            min="0"
+            value="{{ form.sale_price.value|default:'' }}"
+            placeholder="Leave blank if not on sale"
+          >
+          {% if form.sale_price.errors %}<p class="form-error">{{ form.sale_price.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <!-- Stock -->
+        <div class="form-group">
+          <label>Stock quantity *</label>
+          <input
+            type="number"
+            name="stock"
+            class="staff-input"
+            min="0"
+            value="{{ form.stock.value|default:'0' }}"
+            required
+          >
+          {% if form.stock.errors %}<p class="form-error">{{ form.stock.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <!-- Image -->
+        <div class="form-group">
+          <label>Product image <span class="text-muted" style="font-size:.78rem">optional</span></label>
+          <input
+            type="file"
+            name="image"
+            accept="image/*"
+            style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.6rem 1rem;border-radius:var(--radius);font-size:.88rem"
+          >
+          {% if product and product.image %}
+            <p class="text-muted" style="font-size:.75rem;margin-top:.3rem">
+              Current image: {{ product.image.name }}
+            </p>
+          {% endif %}
+          {% if form.image.errors %}<p class="form-error">{{ form.image.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <!-- Description (full width) -->
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Description *</label>
+          <textarea
+            name="description"
+            class="staff-input"
+            rows="5"
+            placeholder="Describe the product clearly for customers..."
+            required
+          >{{ form.description.value|default:'' }}</textarea>
+          {% if form.description.errors %}<p class="form-error">{{ form.description.errors|join:", " }}</p>{% endif %}
+        </div>
+
+      </div>
+
+      <hr class="divider">
+      <p style="font-family:var(--font-head);font-size:.72rem;letter-spacing:.1em;color:var(--muted);margin-bottom:.9rem">VISIBILITY OPTIONS</p>
+
+      <div class="check-row">
+        <input type="checkbox" name="is_active" id="is_active"
+          {% if form.is_active.value %}checked{% endif %}>
+        <label for="is_active">Active — visible to customers on the store</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" name="is_featured" id="is_featured"
+          {% if form.is_featured.value %}checked{% endif %}>
+        <label for="is_featured">Featured — shown on the homepage</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" name="is_on_sale" id="is_on_sale"
+          {% if form.is_on_sale.value %}checked{% endif %}>
+        <label for="is_on_sale">On sale — uses the sale price field above</label>
+      </div>
+
+      <hr class="divider">
+
+      <div style="display:flex;gap:.75rem;justify-content:flex-end">
+        <a href="{% url 'accounts:staff_products' %}" class="btn btn--ghost">Cancel</a>
+        <button type="submit" class="btn btn--accent" style="min-width:140px">Save product</button>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

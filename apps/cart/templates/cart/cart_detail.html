@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart — Evolution{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <h1 class="section__title">Your cart</h1>
+
+  {% if cart.total_items %}
+    <div class="cart-layout">
+
+      <!-- Items -->
+      <div>
+        {% for item in cart.get_items %}
+          <div class="cart-item" style="margin-bottom:1rem">
+
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+                style="width:80px;height:80px;object-fit:cover;border-radius:var(--radius);flex-shrink:0;border:1px solid var(--border)">
+            {% else %}
+              <div style="width:80px;height:80px;background:var(--surface);border-radius:var(--radius);flex-shrink:0;border:1px solid var(--border)"></div>
+            {% endif %}
+
+            <div style="flex:1;min-width:0">
+              <h3 style="font-size:.95rem;margin-bottom:.2rem">{{ item.product.name }}</h3>
+              <p class="text-muted" style="font-size:.82rem;margin-bottom:.6rem">
+                {{ item.product.category.platform }}
+                {% if item.product.is_on_sale %}
+                  &middot; <span style="color:var(--cta)">On sale</span>
+                {% endif %}
+              </p>
+
+              <!-- Quantity controls -->
+              <form method="POST" action="{% url 'cart:cart_update' item.product.id %}" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+                {% csrf_token %}
+                <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}"
+                  style="width:36px;height:36px;background:var(--surface);border:none;color:var(--text);font-size:1.1rem;cursor:pointer;transition:background var(--ease)"
+                  onmouseover="this.style.background='var(--border)'" onmouseout="this.style.background='var(--surface)'">
+                  &minus;
+                </button>
+                <span style="width:40px;text-align:center;font-family:var(--font-head);font-size:.9rem;background:var(--card);padding:.4rem 0;border-left:1px solid var(--border);border-right:1px solid var(--border)">
+                  {{ item.quantity }}
+                </span>
+                <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}"
+                  style="width:36px;height:36px;background:var(--surface);border:none;color:var(--text);font-size:1.1rem;cursor:pointer;transition:background var(--ease)"
+                  onmouseover="this.style.background='var(--border)'" onmouseout="this.style.background='var(--surface)'">
+                  &#43;
+                </button>
+              </form>
+            </div>
+
+            <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem">
+              <span style="font-family:var(--font-head);font-size:1rem;color:var(--accent)">&pound;{{ item.subtotal }}</span>
+              <span class="text-muted" style="font-size:.75rem">&pound;{{ item.product.current_price }} each</span>
+              <form method="POST" action="{% url 'cart:cart_remove' item.product.id %}">
+                {% csrf_token %}
+                <button type="submit"
+                  style="background:none;border:none;color:var(--danger-text);cursor:pointer;font-size:.78rem;padding:.2rem 0;transition:opacity var(--ease)"
+                  onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'">
+                  Remove
+                </button>
+              </form>
+            </div>
+
+          </div>
+        {% endfor %}
+
+        <a href="{% url 'store:game_list' %}" class="btn btn--ghost" style="margin-top:.75rem">
+          &larr; Continue shopping
+        </a>
+      </div>
+
+      <!-- Summary -->
+      <div class="cart-summary">
+        <h3 style="margin-bottom:1rem;font-family:var(--font-head);font-size:.85rem;letter-spacing:.08em">ORDER SUMMARY</h3>
+
+        {% for item in cart.get_items %}
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.4rem">
+            <span class="text-muted">{{ item.product.name }} &times; {{ item.quantity }}</span>
+            <span>&pound;{{ item.subtotal }}</span>
+          </div>
+        {% endfor %}
+
+        <hr class="divider">
+
+        <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:.4rem">
+          <span class="text-muted">Subtotal</span>
+          <span>&pound;{{ cart.total_price|floatformat:2 }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:.75rem">
+          <span class="text-muted">Delivery</span>
+          <span style="color:var(--success-text)">Free</span>
+        </div>
+
+        <hr class="divider">
+
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1rem;margin-bottom:1.25rem">
+          <span>Total</span>
+          <span style="color:var(--accent);font-family:var(--font-head)">&pound;{{ cart.total_price|floatformat:2 }}</span>
+        </div>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'cart:checkout' %}" class="btn btn--accent" style="width:100%;text-align:center;display:block;padding:.9rem">
+            Proceed to checkout &rarr;
+          </a>
+        {% else %}
+          <a href="/accounts/login/?next=/cart/checkout/" class="btn btn--accent" style="width:100%;text-align:center;display:block;padding:.9rem">
+            Sign in to checkout &rarr;
+          </a>
+          <p class="text-muted" style="text-align:center;font-size:.78rem;margin-top:.6rem">
+            <a href="{% url 'accounts:register' %}">Create account</a> to complete your order
+          </p>
+        {% endif %}
+
+      </div>
+    </div>
+
+  {% else %}
+    <div style="text-align:center;padding:5rem 0">
+      <p style="font-family:var(--font-head);font-size:1.1rem;margin-bottom:.5rem">Your cart is empty</p>
+      <p class="text-muted" style="margin-bottom:2rem">Looks like you haven't added anything yet.</p>
+      <a href="{% url 'store:game_list' %}" class="btn btn--accent">Browse games</a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

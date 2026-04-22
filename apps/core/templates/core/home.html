@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Evolution — Next-Level Gaming{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero__overlay"></div>
+  <div class="hero__content">
+    <p class="hero__eyebrow">The UK's Premier Gaming Store</p>
+    <h1 class="hero__title">
+      Next-level
+      <span class="accent">gaming</span>
+      starts here.
+    </h1>
+    <p class="hero__subtitle">Games, hardware, and community reviews — everything a serious gamer needs, all in one place.</p>
+    <div class="hero__cta">
+      <a href="{% url 'store:game_list' %}" class="btn btn--accent">Shop games</a>
+      <a href="{% url 'store:deals' %}" class="btn btn--cta">View deals</a>
+      <a href="{% url 'store:hardware_list' %}" class="btn btn--ghost">Hardware</a>
+    </div>
+  </div>
+</section>
+
+<!-- Stats bar -->
+<div class="stats-bar">
+  <div class="stats-bar__inner container">
+    <div class="stat-item">
+      <span class="stat-num" data-target="{{ total_products }}">0</span>
+      <div class="stat-lbl">Products in stock</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="12400">0</span>
+      <div class="stat-lbl">Happy customers</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="4">0</span>
+      <div class="stat-lbl">Platforms covered</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" data-target="99">0</span>
+      <div class="stat-lbl">% satisfaction rate</div>
+    </div>
+  </div>
+</div>
+
+<!-- Featured games -->
+<section class="section container">
+  <h2 class="section__title">Featured games</h2>
+  <div class="product-grid">
+    {% for product in featured %}
+      <div class="product-card">
+        <div class="product-card__img-wrap">
+          <a href="{% url 'store:product_detail' product.slug %}">
+            {% if product.image %}
+              <img class="product-card__image" src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+              <div class="product-card__image">{{ product.name }}</div>
+            {% endif %}
+          </a>
+        </div>
+        <div class="product-card__body">
+          <h3 class="product-card__name">
+            <a href="{% url 'store:product_detail' product.slug %}" style="color:inherit">{{ product.name }}</a>
+          </h3>
+          <p class="product-card__meta">{{ product.category.platform }} &middot; {{ product.get_genre_display }}</p>
+          <div class="product-card__footer">
+            <span class="product-card__price">&pound;{{ product.current_price }}</span>
+            <span class="badge badge--{{ product.stock_status }}">
+              {% if product.stock_status == 'in' %}In stock{% elif product.stock_status == 'low' %}Low stock{% else %}Out of stock{% endif %}
+            </span>
+          </div>
+          <button class="btn btn--accent js-add-to-cart" data-product-id="{{ product.id }}" style="width:100%;margin-top:.75rem" {% if product.stock == 0 %}disabled{% endif %}>
+            {% if product.stock == 0 %}Out of stock{% else %}Add to cart{% endif %}
+          </button>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-muted">No featured games yet — run <code>python manage.py seed_data</code></p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- On sale -->
+{% if on_sale %}
+<section class="section container" style="padding-top:0">
+  <h2 class="section__title" style="color:var(--cta)">On sale now</h2>
+  <div class="product-grid">
+    {% for product in on_sale %}
+      <div class="product-card deal-card">
+        <div class="deal-badge-wrap">
+          <span class="badge badge--sale">-{{ product.discount_percent }}% OFF</span>
+        </div>
+        <div class="product-card__img-wrap">
+          <a href="{% url 'store:product_detail' product.slug %}">
+            {% if product.image %}
+              <img class="product-card__image" src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+              <div class="product-card__image">{{ product.name }}</div>
+            {% endif %}
+          </a>
+        </div>
+        <div class="product-card__body">
+          <h3 class="product-card__name"><a href="{% url 'store:product_detail' product.slug %}" style="color:inherit">{{ product.name }}</a></h3>
+          <div class="product-card__footer">
+            <div>
+              <span class="price-original">&pound;{{ product.price }}</span>
+              <span class="product-card__price">&pound;{{ product.sale_price }}</span>
+            </div>
+          </div>
+          <button class="btn btn--cta js-add-to-cart" data-product-id="{{ product.id }}" style="width:100%;margin-top:.75rem" {% if product.stock == 0 %}disabled{% endif %}>Add to cart</button>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:2rem">
+    <a href="{% url 'store:deals' %}" class="btn btn--cta">See all deals</a>
+  </div>
+</section>
+{% endif %}
+
+<!-- Hardware picks -->
+{% if hardware_picks %}
+<section class="section container" style="padding-top:0">
+  <h2 class="section__title">Hardware picks</h2>
+  <div style="display:flex;flex-direction:column;gap:1rem">
+    {% for product in hardware_picks %}
+      <div class="cart-item" style="justify-content:space-between">
+        <div style="display:flex;gap:1rem;align-items:center">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:72px;height:72px;object-fit:cover;border-radius:var(--radius);flex-shrink:0">
+          {% else %}
+            <div style="width:72px;height:72px;background:var(--surface);border-radius:var(--radius);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted)">img</div>
+          {% endif %}
+          <div>
+            <h3 style="font-size:.95rem;margin-bottom:.2rem"><a href="{% url 'store:product_detail' product.slug %}" style="color:inherit">{{ product.name }}</a></h3>
+            <p class="text-muted" style="font-size:.82rem">{{ product.description|truncatewords:10 }}</p>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <p class="product-card__price" style="font-size:1.2rem;margin-bottom:.5rem">&pound;{{ product.price }}</p>
+          <button class="btn btn--accent js-add-to-cart" data-product-id="{{ product.id }}" {% if product.stock == 0 %}disabled{% endif %}>Add to cart</button>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:2rem">
+    <a href="{% url 'store:hardware_list' %}" class="btn btn--ghost">All hardware</a>
+  </div>
+</section>
+{% endif %}
+
+<!-- Recent reviews -->
+{% if recent_reviews %}
+<section class="section container" style="padding-top:0">
+  <h2 class="section__title">What players say</h2>
+  <div style="display:flex;flex-direction:column;gap:.75rem">
+    {% for review in recent_reviews %}
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;margin-bottom:.4rem">
+          <strong style="font-size:.9rem">{{ review.user.username }}</strong>
+          <span style="color:#f5c518">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+        </div>
+        <p class="text-muted" style="font-size:.88rem">{{ review.body|truncatewords:18 }}</p>
+        <p style="font-size:.78rem;color:var(--muted);margin-top:.4rem">Re: <a href="{% url 'store:product_detail' review.product.slug %}">{{ review.product.name }}</a></p>
+      </div>
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:2rem">
+    <a href="{% url 'reviews:review_list' %}" class="btn btn--ghost">All reviews</a>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/three_hero.js' %}"></script>
+<script type="module" src="{% static 'js/animations.js' %}"></script>
+{% endblock %}

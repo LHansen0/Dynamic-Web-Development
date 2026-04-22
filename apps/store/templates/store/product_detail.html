@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} — Evolution{% endblock %}
+{% block content %}
+<div class="container section">
+  <p class="text-muted" style="margin-bottom:1.5rem;font-size:.85rem">
+    <a href="{% url 'core:home' %}">Home</a> &rsaquo; <a href="{% url 'store:game_list' %}">Games</a> &rsaquo; {{ product.name }}
+  </p>
+  <div class="detail-layout">
+    <div>
+      {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:100%;border-radius:var(--radius-lg);border:1px solid var(--border)">
+      {% else %}<div style="width:100%;aspect-ratio:4/3;background:var(--surface);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;color:var(--muted)">No image</div>{% endif %}
+    </div>
+    <div>
+      {% if product.is_on_sale %}<span class="badge badge--sale mb-2">-{{ product.discount_percent }}% OFF</span>{% endif %}
+      <h1 style="font-size:1.8rem;margin-bottom:.5rem">{{ product.name }}</h1>
+      <p class="text-muted" style="margin-bottom:.75rem">{{ product.category.platform }} &middot; {{ product.get_genre_display }}</p>
+      {% if product.average_rating %}
+        <p style="margin-bottom:.75rem;font-size:.95rem">
+          <span style="color:#f5c518">{% for i in "12345" %}{% if forloop.counter <= product.average_rating|floatformat:"0"|add:"0" %}★{% else %}☆{% endif %}{% endfor %}</span>
+          <span class="text-muted" style="margin-left:.5rem;font-size:.85rem">({{ product.reviews.count }} reviews)</span>
+        </p>
+      {% endif %}
+      <div style="margin-bottom:1rem">
+        {% if product.is_on_sale %}
+          <span class="price-original" style="font-size:1.1rem">&pound;{{ product.price }}</span>
+          <span class="product-card__price" style="font-size:2rem;margin-left:.5rem">&pound;{{ product.sale_price }}</span>
+        {% else %}
+          <span class="product-card__price" style="font-size:2rem">&pound;{{ product.price }}</span>
+        {% endif %}
+      </div>
+      <span class="badge badge--{{ product.stock_status }}" style="margin-bottom:1.25rem;display:inline-block">
+        {% if product.stock_status == 'in' %}In stock ({{ product.stock }} available){% elif product.stock_status == 'low' %}Low stock — only {{ product.stock }} left{% else %}Out of stock{% endif %}
+      </span>
+      {% if product.stock > 0 %}
+        <button class="btn btn--accent js-add-to-cart" data-product-id="{{ product.id }}" style="width:100%;margin-bottom:.75rem;padding:.9rem;font-size:1rem">Add to cart</button>
+      {% else %}
+        <button class="btn btn--ghost" disabled style="width:100%;margin-bottom:.75rem;opacity:.4">Out of stock</button>
+      {% endif %}
+      <a href="{% url 'store:game_list' %}" class="btn btn--ghost" style="width:100%;text-align:center;display:block">&larr; Continue shopping</a>
+      <div style="margin-top:2rem;border-top:1px solid var(--border);padding-top:1.5rem">
+        <h3 style="margin-bottom:.75rem;font-size:.95rem">Description</h3>
+        <p style="color:var(--muted);line-height:1.8">{{ product.description }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <div style="margin-top:3rem;border-top:1px solid var(--border);padding-top:2rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+      <h2>Reviews</h2>
+      {% if not user_review %}
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn--ghost" style="font-size:.82rem">
+          Reviews after delivery
+        </a>
+      {% endif %}
+    </div>
+    {% for review in product.reviews.all %}
+      <div class="card-box" style="margin-bottom:1rem">
+        <div style="display:flex;justify-content:space-between;margin-bottom:.5rem;flex-wrap:wrap;gap:.5rem">
+          <strong>{{ review.user.username }}</strong>
+          <div>
+            <span style="color:#f5c518">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+            <span class="text-muted" style="font-size:.82rem;margin-left:.5rem">{{ review.created_at|date:"d M Y" }}</span>
+          </div>
+        </div>
+        <p style="font-weight:500;margin-bottom:.4rem;font-size:.9rem">{{ review.title }}</p>
+        <p class="text-muted" style="font-size:.9rem">{{ review.body }}</p>
+      </div>
+    {% empty %}
+      <p class="text-muted">No reviews yet — be the first!</p>
+    {% endfor %}
+  </div>
+
+  {% if related %}
+    <div style="margin-top:3rem">
+      <h2 class="section__title">You might also like</h2>
+      <div class="product-grid mt-3">
+        {% for p in related %}
+          <div class="product-card">
+            <div class="product-card__img-wrap"><a href="{% url 'store:product_detail' p.slug %}">
+              {% if p.image %}<img class="product-card__image" src="{{ p.image.url }}" alt="{{ p.name }}">
+              {% else %}<div class="product-card__image">{{ p.name }}</div>{% endif %}
+            </a></div>
+            <div class="product-card__body">
+              <h3 class="product-card__name"><a href="{% url 'store:product_detail' p.slug %}" style="color:inherit">{{ p.name }}</a></h3>
+              <div class="product-card__footer">
+                <span class="product-card__price">&pound;{{ p.current_price }}</span>
+                <button class="btn btn--accent js-add-to-cart" data-product-id="{{ p.id }}" style="padding:.4rem .9rem" {% if p.stock == 0 %}disabled{% endif %}>Add</button>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}<script type="module" src="{% static 'js/animations.js' %}"></script>{% endblock %}

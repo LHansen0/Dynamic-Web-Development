@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Account Locked — Evolution{% endblock %}
+{% block content %}
+<div class="container section" style="max-width:500px;margin:0 auto;text-align:center">
+  <div style="background:var(--danger-bg);border-radius:var(--radius-lg);padding:2.5rem">
+    <h1 style="color:var(--danger-text);margin-bottom:1rem;font-size:1.5rem">Account locked</h1>
+    <p style="color:var(--danger-text);font-size:.9rem">Too many failed login attempts. Please try again in 1 hour or contact support.</p>
+  </div>
+</div>
+{% endblock %}

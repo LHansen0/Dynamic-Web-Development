@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /accounts/
+Disallow: /cart/
+Disallow: /admin/
+Disallow: /accounts/staff/
+Allow: /
+Sitemap: http://127.0.0.1:8000/sitemap.xml

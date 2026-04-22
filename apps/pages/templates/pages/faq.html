@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}FAQ — Evolution{% endblock %}
+
+{% block content %}
+<div class="container section" style="max-width:760px;margin:0 auto">
+  <h1 class="section__title">Frequently asked questions</h1>
+  <p class="text-muted" style="margin-bottom:2.5rem">Can't find your answer? <a href="{% url 'pages:contact' %}">Contact our team</a> and we'll get back to you within 24 hours.</p>
+
+  <div style="margin-bottom:2rem">
+    <h3 style="font-family:var(--font-head);font-size:.8rem;letter-spacing:.1em;color:var(--accent);margin-bottom:1rem">ORDERS & DELIVERY</h3>
+    <div class="faq-item">
+      <button class="faq-question">How long does delivery take?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">Standard delivery takes 2–3 working days. Express next-day delivery is available for orders placed before 2pm Monday to Friday. We dispatch from our Birmingham warehouse and use Royal Mail and DPD depending on size.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">Can I track my order?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">Yes. Once your order is dispatched you will receive a tracking link via email. You can also use our <a href="{% url 'cart:order_tracking' %}">Order Tracking</a> page with your order number and email address.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">Do you deliver internationally?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">We currently deliver to the UK only (England, Scotland, Wales, and Northern Ireland). International shipping is something we are actively exploring for 2026.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">What happens if my item arrives damaged?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">Please contact us within 48 hours of delivery with a photo of the damage. We will send a replacement or issue a full refund within 5 working days — no questions asked.</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:2rem">
+    <h3 style="font-family:var(--font-head);font-size:.8rem;letter-spacing:.1em;color:var(--accent);margin-bottom:1rem">GAMES & FORMATS</h3>
+    <div class="faq-item">
+      <button class="faq-question">Are games region locked?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">All physical games we stock are UK/PAL format and will work on any UK console without modification. Digital codes are valid for UK PlayStation, Xbox, or Nintendo accounts only.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">Do you sell pre-owned games?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">Currently we sell new products only. All items are factory sealed and come with full manufacturer warranty. Pre-owned stock is something we may introduce in future.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">Can I pre-order upcoming releases?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">We do not currently offer pre-orders but we restock popular titles on launch day. Sign up to our newsletter to be notified when new titles arrive.</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:2rem">
+    <h3 style="font-family:var(--font-head);font-size:.8rem;letter-spacing:.1em;color:var(--accent);margin-bottom:1rem">RETURNS & REFUNDS</h3>
+    <div class="faq-item">
+      <button class="faq-question">What is your return policy?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">You have 30 days from delivery to return any unopened item for a full refund. Opened games and software can only be returned if faulty. Hardware has a 12-month warranty. See our <a href="{% url 'pages:terms' %}">Terms & Conditions</a> for full details.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">How long do refunds take?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">Once we receive and inspect your return, refunds are processed within 3–5 working days back to your original payment method.</div>
+    </div>
+  </div>
+
+  <div>
+    <h3 style="font-family:var(--font-head);font-size:.8rem;letter-spacing:.1em;color:var(--accent);margin-bottom:1rem">PAYMENTS & SECURITY</h3>
+    <div class="faq-item">
+      <button class="faq-question">What payment methods do you accept?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">We accept all major credit and debit cards (Visa, Mastercard, American Express) via Stripe. All payments are processed securely with 256-bit TLS encryption. We do not store your card details.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">Is my personal data safe?<span class="faq-icon">+</span></button>
+      <div class="faq-answer">Yes. We are fully GDPR compliant and never sell your data to third parties. You can request deletion of your account and data at any time. Read our full <a href="{% url 'pages:privacy' %}">Privacy Policy</a> for details.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/animations.js' %}"></script>
+{% endblock %}

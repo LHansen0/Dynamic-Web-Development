@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Login & Security — Evolution{% endblock %}
+{% block extra_css %}
+<style>
+.staff-input { width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:.7rem 1rem; border-radius:var(--radius); font-family:var(--font-body); font-size:.95rem; transition:border-color var(--ease); }
+.staff-input:focus { outline:none; border-color:var(--accent); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container section" style="max-width:600px;margin:0 auto">
+  <p class="text-muted" style="font-size:.82rem;margin-bottom:1.5rem">
+    <a href="{% url 'accounts:dashboard' %}">My account</a> &rsaquo; Login &amp; security
+  </p>
+  <h1 style="font-size:1.4rem;margin-bottom:2rem">Login &amp; security</h1>
+
+  <div class="card-box" style="margin-bottom:1.5rem">
+    <h3 style="font-size:.9rem;margin-bottom:1.25rem">Profile details</h3>
+    <form method="POST" action="">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label>{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="form-error">{{ field.errors|join:", " }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn--accent" style="margin-top:.5rem">Save changes</button>
+    </form>
+  </div>
+
+  <div class="card-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <p style="font-size:.9rem;font-weight:500;margin-bottom:.2rem">Password</p>
+        <p class="text-muted" style="font-size:.82rem">Change your account password</p>
+      </div>
+      <a href="{% url 'accounts:edit_password' %}" class="btn btn--ghost" style="padding:.45rem 1rem;font-size:.82rem">Change</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

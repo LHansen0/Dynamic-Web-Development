@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Register — Evolution{% endblock %}
+{% block content %}
+<div class="container section" style="max-width:500px;margin:0 auto">
+  <h1 class="section__title" style="margin-bottom:2rem">Create account</h1>
+  <div class="card-box">
+    <form method="POST" action="">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p style="color:var(--muted);font-size:.78rem;margin-top:.25rem">{{ field.help_text }}</p>{% endif %}
+          {% if field.errors %}<p class="form-error">{{ field.errors|join:", " }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn--accent" style="width:100%;padding:.85rem">Create account</button>
+    </form>
+    <p class="text-muted" style="text-align:center;margin-top:1.25rem;font-size:.9rem">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

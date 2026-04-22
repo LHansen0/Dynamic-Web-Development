@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Your Addresses — Evolution{% endblock %}
+{% block extra_css %}
+<style>
+.staff-input { width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text); padding:.7rem 1rem; border-radius:var(--radius); font-family:var(--font-body); font-size:.95rem; transition:border-color var(--ease); }
+.staff-input:focus { outline:none; border-color:var(--accent); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container section" style="max-width:600px;margin:0 auto">
+  <p class="text-muted" style="font-size:.82rem;margin-bottom:1.5rem">
+    <a href="{% url 'accounts:dashboard' %}">My account</a> &rsaquo; Addresses
+  </p>
+  <h1 style="font-size:1.4rem;margin-bottom:2rem">Your addresses</h1>
+
+  <div class="card-box">
+    <form method="POST" action="">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Phone number <span class="text-muted" style="font-size:.78rem">(optional)</span></label>
+        <input type="tel" name="phone" class="staff-input" value="{{ profile.phone }}" placeholder="07700 900000">
+      </div>
+      <div class="form-group">
+        <label>Address line 1</label>
+        <input type="text" name="address_line1" class="staff-input" value="{{ profile.address_line1 }}" placeholder="42 Corporation Street">
+      </div>
+      <div class="form-group">
+        <label>Address line 2 <span class="text-muted" style="font-size:.78rem">(optional)</span></label>
+        <input type="text" name="address_line2" class="staff-input" value="{{ profile.address_line2 }}" placeholder="Flat, apartment...">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label>City</label>
+          <input type="text" name="city" class="staff-input" value="{{ profile.city }}" placeholder="Birmingham">
+        </div>
+        <div class="form-group">
+          <label>Postcode</label>
+          <input type="text" name="postcode" class="staff-input" value="{{ profile.postcode }}" placeholder="B4 6QA" style="text-transform:uppercase">
+        </div>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:.5rem">
+        <a href="{% url 'accounts:dashboard' %}" class="btn btn--ghost">Cancel</a>
+        <button type="submit" class="btn btn--accent">Save address</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

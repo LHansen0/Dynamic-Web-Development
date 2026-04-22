@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed — Evolution{% endblock %}
+
+{% block content %}
+<div class="container section">
+  <div class="confirmed-wrap">
+    <div class="check-circle">
+      <svg width="40" height="40" viewBox="0 0 56 56">
+        <polyline class="checkmark" points="14,28 24,38 42,18"/>
+      </svg>
+    </div>
+    <h1 style="font-size:1.8rem;margin-bottom:.5rem;color:var(--accent)">Order confirmed!</h1>
+    <p class="text-muted" style="margin-bottom:.5rem">Order <strong style="color:var(--text)">#{{ order.id|stringformat:"04d" }}</strong></p>
+    <p class="text-muted" style="font-size:.88rem;margin-bottom:2rem">
+      A confirmation email has been sent to <strong style="color:var(--text)">{{ order.email }}</strong>
+    </p>
+
+    <div class="card-box" style="text-align:left;margin-bottom:1.5rem">
+      <h3 style="margin-bottom:1rem;font-size:.9rem">Order details</h3>
+      {% for item in order.items.all %}
+        <div style="display:flex;justify-content:space-between;margin-bottom:.5rem;font-size:.88rem">
+          <span class="text-muted">{{ item.product.name }} &times; {{ item.quantity }}</span>
+          <span>&pound;{{ item.subtotal }}</span>
+        </div>
+      {% endfor %}
+      <hr class="divider">
+      <div style="display:flex;justify-content:space-between;font-weight:600">
+        <span>Total paid</span><span style="color:var(--accent)">&pound;{{ order.total }}</span>
+      </div>
+    </div>
+
+    <div class="card-box" style="text-align:left;margin-bottom:2rem">
+      <h3 style="margin-bottom:.75rem;font-size:.9rem">Delivery to</h3>
+      <p style="font-size:.88rem;color:var(--muted)">{{ order.full_name }}</p>
+      <p style="font-size:.88rem;color:var(--muted)">{{ order.address }}</p>
+      <p style="font-size:.88rem;color:var(--muted)">{{ order.postcode }}</p>
+    </div>
+
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="{% url 'cart:order_tracking' %}" class="btn btn--ghost">Track my order</a>
+      <a href="{% url 'store:game_list' %}" class="btn btn--accent">Continue shopping</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

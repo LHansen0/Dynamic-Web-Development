@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Staff Dashboard — Evolution{% endblock %}
+{% block content %}
+<div class="container section">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem">
+    <div>
+      <h1 style="font-size:1.6rem;margin-bottom:.2rem">Staff dashboard</h1>
+      <p class="text-muted" style="font-size:.88rem">Welcome back, {{ user.first_name|default:user.username }}</p>
+    </div>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <a href="{% url 'accounts:staff_products' %}" class="btn btn--accent">Manage products</a>
+      <a href="{% url 'accounts:staff_orders' %}" class="btn btn--ghost">View orders</a>
+      <a href="{% url 'accounts:dashboard' %}" class="btn btn--ghost">My account</a>
+    </div>
+  </div>
+
+  <!-- Stat cards -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:2.5rem">
+    <div class="card-box" style="text-align:center">
+      <p style="font-family:var(--font-head);font-size:2rem;color:var(--accent)">{{ stats.total_orders }}</p>
+      <p class="text-muted" style="font-size:.8rem;margin-top:.25rem">Total orders</p>
+    </div>
+    <div class="card-box" style="text-align:center">
+      <p style="font-family:var(--font-head);font-size:2rem;color:var(--accent)">{{ stats.orders_today }}</p>
+      <p class="text-muted" style="font-size:.8rem;margin-top:.25rem">Orders today</p>
+    </div>
+    <div class="card-box" style="text-align:center">
+      <p style="font-family:var(--font-head);font-size:2rem;color:#FAC775">{{ stats.pending_orders }}</p>
+      <p class="text-muted" style="font-size:.8rem;margin-top:.25rem">Pending orders</p>
+    </div>
+    <div class="card-box" style="text-align:center">
+      <p style="font-family:var(--font-head);font-size:2rem;color:var(--accent)">&pound;{{ stats.total_revenue|floatformat:0 }}</p>
+      <p class="text-muted" style="font-size:.8rem;margin-top:.25rem">Total revenue</p>
+    </div>
+    <div class="card-box" style="text-align:center">
+      <p style="font-family:var(--font-head);font-size:2rem;color:var(--accent)">{{ stats.total_products }}</p>
+      <p class="text-muted" style="font-size:.8rem;margin-top:.25rem">Active products</p>
+    </div>
+    <div class="card-box" style="text-align:center">
+      <p style="font-family:var(--font-head);font-size:2rem;color:#FAC775">{{ stats.low_stock }}</p>
+      <p class="text-muted" style="font-size:.8rem;margin-top:.25rem">Low stock</p>
+    </div>
+    <div class="card-box" style="text-align:center">
+      <p style="font-family:var(--font-head);font-size:2rem;color:var(--danger-text)">{{ stats.out_of_stock }}</p>
+      <p class="text-muted" style="font-size:.8rem;margin-top:.25rem">Out of stock</p>
+    </div>
+    <div class="card-box" style="text-align:center">
+      <p style="font-family:var(--font-head);font-size:2rem;color:var(--accent)">{{ stats.total_reviews }}</p>
+      <p class="text-muted" style="font-size:.8rem;margin-top:.25rem">Reviews</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
+
+    <!-- Recent orders -->
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h2 style="font-size:1.05rem">Recent orders</h2>
+        <a href="{% url 'accounts:staff_orders' %}" class="text-accent" style="font-size:.85rem">View all</a>
+      </div>
+      {% for order in recent_orders %}
+        <a href="{% url 'accounts:staff_order_detail' order.id %}" style="text-decoration:none">
+          <div class="card-box" style="margin-bottom:.75rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;transition:border-color var(--ease)" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div>
+              <p style="font-family:var(--font-head);font-size:.82rem;margin-bottom:.2rem">#{{ order.id|stringformat:"04d" }} — {{ order.full_name }}</p>
+              <p class="text-muted" style="font-size:.78rem">{{ order.created_at|date:"d M Y, H:i" }}</p>
+            </div>
+            <div style="text-align:right">
+              <p style="color:var(--accent);font-weight:700;font-size:.9rem">&pound;{{ order.total }}</p>
+              <span style="font-size:.72rem;padding:.15rem .6rem;border-radius:99px;
+                {% if order.status == 'delivered' %}background:var(--success-bg);color:var(--success-text)
+                {% elif order.status == 'dispatched' %}background:#1a1a4a;color:#CECBF6
+                {% elif order.status == 'processing' %}background:#0c2240;color:#B5D4F4
+                {% else %}background:var(--warning-bg);color:var(--warning-text){% endif %}">
+                {{ order.get_status_display }}
+              </span>
+            </div>
+          </div>
+        </a>
+      {% empty %}
+        <p class="text-muted">No orders yet.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Low stock alert -->
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h2 style="font-size:1.05rem">Low stock alert</h2>
+        <a href="{% url 'accounts:staff_products' %}" class="text-accent" style="font-size:.85rem">All products</a>
+      </div>
+      {% for product in low_stock_items %}
+        <div class="card-box" style="margin-bottom:.75rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+          <div>
+            <p style="font-size:.88rem;margin-bottom:.2rem">{{ product.name }}</p>
+            <p class="text-muted" style="font-size:.78rem">{{ product.category.platform }}</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem">
+            <span style="font-family:var(--font-head);font-size:.9rem;{% if product.stock == 0 %}color:var(--danger-text){% else %}color:#FAC775{% endif %}">
+              {{ product.stock }} left
+            </span>
+            <form method="POST" action="{% url 'accounts:staff_stock_update' product.id %}" style="display:flex;gap:.4rem">
+              {% csrf_token %}
+              <input type="number" name="stock" value="{{ product.stock }}" min="0" style="width:60px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.3rem .5rem;border-radius:var(--radius);font-size:.82rem;text-align:center">
+              <button type="submit" class="btn btn--accent" style="padding:.3rem .7rem;font-size:.72rem">Update</button>
+            </form>
+          </div>
+        </div>
+      {% empty %}
+        <div class="card-box" style="text-align:center;padding:2rem">
+          <p style="color:var(--success-text)">All products well stocked.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

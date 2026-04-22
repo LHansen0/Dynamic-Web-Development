@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Payment — Evolution{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pay-wrap { display:grid; grid-template-columns:1fr 380px; gap:2.5rem; max-width:960px; margin:0 auto; }
+  .pay-card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:2rem; }
+
+  /* Card preview */
+  .card-preview {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border-radius:16px; padding:1.75rem; margin-bottom:2rem;
+    position:relative; overflow:hidden; min-height:180px;
+    border:1px solid rgba(0,255,194,.15);
+  }
+  .card-preview::before {
+    content:''; position:absolute; top:-40px; right:-40px;
+    width:180px; height:180px; border-radius:50%;
+    background:rgba(0,255,194,.06); pointer-events:none;
+  }
+  .card-preview::after {
+    content:''; position:absolute; bottom:-60px; left:-20px;
+    width:220px; height:220px; border-radius:50%;
+    background:rgba(255,69,0,.04); pointer-events:none;
+  }
+  .card-chip { width:38px; height:28px; border-radius:5px; background:linear-gradient(135deg,#d4a843,#f0c060); margin-bottom:1.25rem; position:relative; z-index:1; }
+  .card-chip::after { content:''; position:absolute; top:50%; left:0; right:0; height:1px; background:rgba(0,0,0,.3); }
+  .card-number-preview { font-family:var(--font-head); font-size:1.1rem; letter-spacing:.18em; color:#fff; margin-bottom:1.25rem; position:relative; z-index:1; opacity:.9; }
+  .card-bottom { display:flex; justify-content:space-between; align-items:flex-end; position:relative; z-index:1; }
+  .card-label { font-size:.6rem; letter-spacing:.12em; color:rgba(255,255,255,.5); margin-bottom:.2rem; }
+  .card-value { font-family:var(--font-head); font-size:.78rem; color:#fff; letter-spacing:.08em; }
+  .card-network { width:52px; opacity:.85; }
+
+  /* Field wrapper with icon */
+  .field-wrap { position:relative; margin-bottom:1.25rem; }
+  .field-wrap label { display:block; font-size:.72rem; letter-spacing:.1em; color:var(--muted); margin-bottom:.5rem; }
+  .field-icon { position:absolute; left:1rem; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; display:flex; align-items:center; }
+  .field-icon svg { width:16px; height:16px; }
+  .stripe-mount {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:.82rem 1rem .82rem 2.8rem;
+    transition:border-color .2s, box-shadow .2s;
+    min-height:46px;
+  }
+  .stripe-mount.focused { border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,255,194,.08); }
+  .stripe-mount.error { border-color:var(--danger-text); }
+
+  /* Name field (native input) */
+  .name-input {
+    width:100%; background:var(--surface); border:1px solid var(--border);
+    color:var(--text); padding:.82rem 1rem .82rem 2.8rem;
+    border-radius:var(--radius); font-family:var(--font-body); font-size:.95rem;
+    transition:border-color .2s, box-shadow .2s; outline:none;
+  }
+  .name-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,255,194,.08); }
+
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+  /* Pay button states */
+  .pay-btn {
+    width:100%; padding:1rem; border:none; border-radius:var(--radius);
+    font-family:var(--font-head); font-size:.9rem; font-weight:700;
+    letter-spacing:.08em; cursor:pointer;
+    background:var(--accent); color:var(--bg);
+    transition:transform .2s, opacity .2s, background .3s;
+    margin-top:.25rem; position:relative; overflow:hidden;
+  }
+  .pay-btn:hover:not(:disabled) { transform:translateY(-2px); opacity:.92; }
+  .pay-btn:active:not(:disabled) { transform:scale(.98); }
+  .pay-btn:disabled { cursor:not-allowed; }
+  .pay-btn.processing { background:var(--surface); color:var(--muted); }
+  .pay-btn.success { background:var(--success-bg); color:var(--success-text); }
+
+  /* Spinner */
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .spinner { width:16px; height:16px; border:2px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; display:inline-block; vertical-align:middle; margin-right:.5rem; }
+
+  /* Trust row */
+  .trust-row { display:flex; justify-content:center; gap:1.5rem; margin-top:1.25rem; flex-wrap:wrap; }
+  .trust-item { display:flex; align-items:center; gap:.35rem; font-size:.72rem; color:var(--muted); }
+  .trust-item svg { width:13px; height:13px; flex-shrink:0; }
+
+  /* Summary card */
+  .summary-card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:1.75rem; position:sticky; top:80px; }
+  .summary-item { display:flex; align-items:center; gap:.75rem; margin-bottom:.9rem; }
+  .summary-thumb { width:44px; height:44px; border-radius:var(--radius); object-fit:cover; border:1px solid var(--border); flex-shrink:0; background:var(--surface); }
+  .summary-row { display:flex; justify-content:space-between; font-size:.88rem; margin-bottom:.4rem; }
+
+  @media(max-width:768px) { .pay-wrap { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container section">
+
+  <p class="text-muted" style="margin-bottom:2rem;font-size:.84rem">
+    <a href="{% url 'core:home' %}">Home</a> &rsaquo;
+    <a href="{% url 'cart:cart_detail' %}">Cart</a> &rsaquo;
+    <a href="{% url 'cart:checkout' %}">Checkout</a> &rsaquo;
+    <span style="color:var(--text)">Payment</span>
+  </p>
+
+  <div class="pay-wrap">
+
+    <!-- ── Left: payment form ── -->
+    <div>
+      <h1 style="font-size:1.4rem;margin-bottom:.3rem">Complete your order</h1>
+      <p class="text-muted" style="font-size:.85rem;margin-bottom:1.75rem">Your details are encrypted end-to-end.</p>
+
+      <!-- Stripe data -->
+      <span id="stripe-pk" data-key="{{ stripe_publishable_key }}" style="display:none"></span>
+      <span id="stripe-cs" data-secret="{{ client_secret }}" style="display:none"></span>
+
+      <!-- Live card preview -->
+      <div class="card-preview" id="card-preview">
+        <div class="card-chip"></div>
+        <div class="card-number-preview" id="preview-number">•••• •••• •••• ••••</div>
+        <div class="card-bottom">
+          <div>
+            <div class="card-label">CARD HOLDER</div>
+            <div class="card-value" id="preview-name">YOUR NAME</div>
+          </div>
+          <div>
+            <div class="card-label">EXPIRES</div>
+            <div class="card-value" id="preview-expiry">MM / YY</div>
+          </div>
+          <svg class="card-network" viewBox="0 0 48 30" fill="none" id="card-network">
+            <circle cx="18" cy="15" r="12" fill="#EB001B" opacity=".9"/>
+            <circle cx="30" cy="15" r="12" fill="#F79E1B" opacity=".9"/>
+            <path d="M24 6.8a12 12 0 0 1 0 16.4A12 12 0 0 1 24 6.8z" fill="#FF5F00" opacity=".9"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form id="payment-form" method="POST" action="">
+        {% csrf_token %}
+        <input type="hidden" name="payment_intent_id" id="payment-intent-id" value="">
+
+        <!-- Card number -->
+        <div class="field-wrap">
+          <label>CARD NUMBER</label>
+          <div class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="3"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          </div>
+          <div class="stripe-mount" id="stripe-card-number"></div>
+        </div>
+
+        <!-- Expiry + CVV row -->
+        <div class="field-row">
+          <div class="field-wrap">
+            <label>EXPIRY DATE</label>
+            <div class="field-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="stripe-mount" id="stripe-card-expiry"></div>
+          </div>
+          <div class="field-wrap">
+            <label>SECURITY CODE</label>
+            <div class="field-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="stripe-mount" id="stripe-card-cvc"></div>
+          </div>
+        </div>
+
+        <!-- Cardholder name -->
+        <div class="field-wrap">
+          <label>CARDHOLDER'S NAME</label>
+          <div class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <input
+            id="card-name"
+            class="name-input"
+            type="text"
+            placeholder="As it appears on your card"
+            autocomplete="cc-name"
+            spellcheck="false"
+          >
+        </div>
+
+        <!-- Error -->
+        <div id="card-errors" style="color:var(--danger-text);font-size:.82rem;margin-bottom:.75rem;min-height:1.1rem"></div>
+
+        {% if not stripe_publishable_key %}
+          <form method="POST" action="">
+            {% csrf_token %}
+            <input type="hidden" name="payment_intent_id" value="sim_no_stripe">
+            <button type="submit" class="pay-btn">Simulate payment &rarr;</button>
+          </form>
+        {% else %}
+          <button type="submit" class="pay-btn" id="submit-btn">
+            Pay &pound;{{ amount }}
+          </button>
+        {% endif %}
+
+        <!-- Trust badges -->
+        <div class="trust-row">
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            SSL encrypted
+          </span>
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Secured by Stripe
+          </span>
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            PCI DSS compliant
+          </span>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- ── Right: order summary ── -->
+    <div>
+      <div class="summary-card">
+        <h3 style="font-family:var(--font-head);font-size:.8rem;letter-spacing:.1em;margin-bottom:1.25rem;color:var(--muted)">ORDER SUMMARY</h3>
+
+        {% for item in cart.get_items %}
+          <div class="summary-item">
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="summary-thumb">
+            {% else %}
+              <div class="summary-thumb"></div>
+            {% endif %}
+            <div style="flex:1;min-width:0">
+              <p style="font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:.15rem">{{ item.product.name }}</p>
+              <p class="text-muted" style="font-size:.75rem">Qty {{ item.quantity }}</p>
+            </div>
+            <span style="font-size:.88rem;font-weight:500;flex-shrink:0">&pound;{{ item.subtotal }}</span>
+          </div>
+        {% endfor %}
+
+        <div style="border-top:1px solid var(--border);padding-top:1rem;margin-top:.25rem">
+          <div class="summary-row">
+            <span class="text-muted">Subtotal</span>
+            <span>&pound;{{ amount }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="text-muted">Delivery</span>
+            <span style="color:var(--success-text)">Free</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:1rem;font-weight:700;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border)">
+            <span>Total</span>
+            <span style="color:var(--accent);font-family:var(--font-head)">&pound;{{ amount }}</span>
+          </div>
+        </div>
+
+        <div style="margin-top:1.25rem;padding:.9rem;background:var(--surface);border-radius:var(--radius);font-size:.78rem;color:var(--muted);line-height:1.7;border:1px solid var(--border)">
+          By paying you agree to our
+          <a href="{% url 'pages:terms' %}" style="color:var(--accent)">terms</a> and
+          <a href="{% url 'pages:privacy' %}" style="color:var(--accent)">privacy policy</a>.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if stripe_publishable_key %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const pk    = document.getElementById('stripe-pk')?.dataset.key;
+  const cs    = document.getElementById('stripe-cs')?.dataset.secret;
+  const form  = document.getElementById('payment-form');
+  const btn   = document.getElementById('submit-btn');
+  const errEl = document.getElementById('card-errors');
+  const piIn  = document.getElementById('payment-intent-id');
+  if (!pk || !cs || !form) return;
+
+  const stripe   = Stripe(pk);
+  const elements = stripe.elements();
+
+  const style = {
+    base: {
+      color: '#ffffff',
+      fontFamily: '"Inter", sans-serif',
+      fontSize: '15px',
+      fontSmoothing: 'antialiased',
+      '::placeholder': { color: '#5a5a6a' },
+      iconColor: '#00FFC2',
+    },
+    invalid: { color: '#F7C1C1', iconColor: '#F7C1C1' },
+  };
+
+  const cardNumber  = elements.create('cardNumber',  { style, showIcon: true });
+  const cardExpiry  = elements.create('cardExpiry',  { style });
+  const cardCvc     = elements.create('cardCvc',     { style });
+
+  cardNumber.mount('#stripe-card-number');
+  cardExpiry.mount('#stripe-card-expiry');
+  cardCvc.mount('#stripe-card-cvc');
+
+  // Focus ring on Stripe elements
+  [
+    { el: cardNumber,  id: 'stripe-card-number' },
+    { el: cardExpiry,  id: 'stripe-card-expiry' },
+    { el: cardCvc,     id: 'stripe-card-cvc' },
+  ].forEach(({ el, id }) => {
+    const wrap = document.getElementById(id);
+    el.on('focus', () => wrap.classList.add('focused'));
+    el.on('blur',  () => wrap.classList.remove('focused'));
+    el.on('change', e => {
+      wrap.classList.toggle('error', !!e.error);
+      errEl.textContent = e.error ? e.error.message : '';
+    });
+  });
+
+  // Live card preview updates
+  const nameInput    = document.getElementById('card-name');
+  const previewNum   = document.getElementById('preview-number');
+  const previewName  = document.getElementById('preview-name');
+  const previewExp   = document.getElementById('preview-expiry');
+
+  nameInput.addEventListener('input', () => {
+    previewName.textContent = nameInput.value.toUpperCase() || 'YOUR NAME';
+  });
+  cardNumber.on('change', e => {
+    if (e.brand) {
+      const net = document.getElementById('card-network');
+      if (e.brand === 'visa') {
+        net.innerHTML = `<text font-family="Arial" font-size="14" font-weight="bold" fill="#1A1F71" x="4" y="20">VISA</text>`;
+      } else if (e.brand === 'amex') {
+        net.innerHTML = `<rect width="48" height="30" rx="4" fill="#007BC1"/><text font-family="Arial" font-size="9" font-weight="bold" fill="white" x="6" y="19">AMEX</text>`;
+      }
+    }
+  });
+  cardExpiry.on('change', e => {
+    previewExp.textContent = e.complete ? '••/••' : 'MM / YY';
+  });
+
+  // Submit
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    btn.disabled = true;
+    btn.classList.add('processing');
+    btn.innerHTML = '<span class="spinner"></span>Processing...';
+
+    const { error, paymentIntent } = await stripe.confirmCardPayment(cs, {
+      payment_method: {
+        card: cardNumber,
+        billing_details: { name: nameInput.value },
+      },
+    });
+
+    if (error) {
+      errEl.textContent = error.message;
+      btn.disabled = false;
+      btn.classList.remove('processing');
+      btn.innerHTML = 'Pay &pound;{{ amount }}';
+    } else if (paymentIntent.status === 'succeeded') {
+      btn.classList.remove('processing');
+      btn.classList.add('success');
+      btn.innerHTML = '&#10003; Payment confirmed';
+      piIn.value = paymentIntent.id;
+      setTimeout(() => form.submit(), 800);
+    }
+  });
+});
+</script>
+{% endif %}
+{% endblock %}

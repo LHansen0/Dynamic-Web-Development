@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Games — Evolution{% endblock %}
+{% block content %}
+<div class="container section">
+  <h1 class="section__title">Games</h1>
+  <div class="store-layout">
+    <aside class="filter-sidebar">
+      <form method="GET" action="">
+        <div class="filter-heading">Platform</div>
+        {% for val, label in platforms %}
+          <label class="filter-label"><input type="radio" name="platform" value="{{ val }}" {% if selected_platform == val %}checked{% endif %}> {{ label }}</label>
+        {% empty %}
+          <label class="filter-label"><input type="radio" name="platform" value="" {% if not selected_platform %}checked{% endif %}> All</label>
+          <label class="filter-label"><input type="radio" name="platform" value="PC" {% if selected_platform == 'PC' %}checked{% endif %}> PC</label>
+          <label class="filter-label"><input type="radio" name="platform" value="PS5" {% if selected_platform == 'PS5' %}checked{% endif %}> PS5</label>
+          <label class="filter-label"><input type="radio" name="platform" value="XBOX" {% if selected_platform == 'XBOX' %}checked{% endif %}> Xbox</label>
+          <label class="filter-label"><input type="radio" name="platform" value="SWITCH" {% if selected_platform == 'SWITCH' %}checked{% endif %}> Switch</label>
+        {% endfor %}
+        <div class="filter-heading" style="margin-top:1.25rem">Genre</div>
+        <label class="filter-label"><input type="radio" name="genre" value="" {% if not selected_genre %}checked{% endif %}> All</label>
+        <label class="filter-label"><input type="radio" name="genre" value="action" {% if selected_genre == 'action' %}checked{% endif %}> Action</label>
+        <label class="filter-label"><input type="radio" name="genre" value="rpg" {% if selected_genre == 'rpg' %}checked{% endif %}> RPG</label>
+        <label class="filter-label"><input type="radio" name="genre" value="sports" {% if selected_genre == 'sports' %}checked{% endif %}> Sports</label>
+        <label class="filter-label"><input type="radio" name="genre" value="racing" {% if selected_genre == 'racing' %}checked{% endif %}> Racing</label>
+        <label class="filter-label"><input type="radio" name="genre" value="horror" {% if selected_genre == 'horror' %}checked{% endif %}> Horror</label>
+        <div class="filter-heading" style="margin-top:1.25rem">Sort by</div>
+        <select name="sort" class="filter-select" onchange="this.form.submit()">
+          <option value="newest">Newest</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+        <button type="submit" class="btn btn--accent" style="width:100%;margin-top:1rem">Apply</button>
+        <a href="{% url 'store:game_list' %}" class="btn btn--ghost" style="width:100%;margin-top:.5rem;text-align:center;display:block">Clear</a>
+      </form>
+    </aside>
+    <div>
+      <form method="GET" action="" style="display:flex;gap:.75rem;margin-bottom:1.5rem">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search games…" class="search-input">
+        <button type="submit" class="btn btn--accent">Search</button>
+      </form>
+      {% if query %}<p class="text-muted mb-2">{{ products|length }} result{{ products|length|pluralize }} for "{{ query }}"</p>{% endif %}
+      <div class="product-grid">
+        {% for product in products %}
+          <div class="product-card">
+            <div class="product-card__img-wrap">
+              <a href="{% url 'store:product_detail' product.slug %}">
+                {% if product.image %}<img class="product-card__image" src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}<div class="product-card__image">{{ product.name }}</div>{% endif %}
+              </a>
+            </div>
+            <div class="product-card__body">
+              <h3 class="product-card__name"><a href="{% url 'store:product_detail' product.slug %}" style="color:inherit">{{ product.name }}</a></h3>
+              <p class="product-card__meta">{{ product.category.platform }} &middot; {{ product.get_genre_display }}</p>
+              <div class="product-card__footer">
+                <span class="product-card__price">&pound;{{ product.current_price }}</span>
+                <span class="badge badge--{{ product.stock_status }}">{% if product.stock_status == 'in' %}In stock{% elif product.stock_status == 'low' %}Low{% else %}Out{% endif %}</span>
+              </div>
+              <button class="btn btn--accent js-add-to-cart" data-product-id="{{ product.id }}" style="width:100%;margin-top:.75rem" {% if product.stock == 0 %}disabled{% endif %}>{% if product.stock == 0 %}Out of stock{% else %}Add to cart{% endif %}</button>
+            </div>
+          </div>
+        {% empty %}<p class="text-muted" style="grid-column:1/-1;padding:2rem 0">No games found.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script type="module" src="{% static 'js/animations.js' %}"></script>{% endblock %}

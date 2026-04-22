@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Deals — Evolution{% endblock %}
+{% block content %}
+<div class="container section">
+  <h1 class="section__title" style="color:var(--cta)">Deals &amp; offers</h1>
+  <p class="text-muted mb-3">Limited time offers on selected games and hardware. Prices updated weekly.</p>
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        <div class="product-card deal-card">
+          <div class="deal-badge-wrap"><span class="badge badge--sale">-{{ product.discount_percent }}% OFF</span></div>
+          <div class="product-card__img-wrap">
+            <a href="{% url 'store:product_detail' product.slug %}">
+              {% if product.image %}<img class="product-card__image" src="{{ product.image.url }}" alt="{{ product.name }}">
+              {% else %}<div class="product-card__image">{{ product.name }}</div>{% endif %}
+            </a>
+          </div>
+          <div class="product-card__body">
+            <h3 class="product-card__name"><a href="{% url 'store:product_detail' product.slug %}" style="color:inherit">{{ product.name }}</a></h3>
+            <p class="product-card__meta">{{ product.category.platform }} &middot; {{ product.get_genre_display }}</p>
+            <div class="product-card__footer">
+              <div><span class="price-original">&pound;{{ product.price }}</span> <span class="product-card__price">&pound;{{ product.sale_price }}</span></div>
+            </div>
+            <button class="btn btn--cta js-add-to-cart" data-product-id="{{ product.id }}" style="width:100%;margin-top:.75rem" {% if product.stock == 0 %}disabled{% endif %}>{% if product.stock == 0 %}Out of stock{% else %}Add to cart{% endif %}</button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-box" style="text-align:center;padding:3rem">
+      <p style="font-family:var(--font-head);font-size:1rem;margin-bottom:.5rem">No deals right now</p>
+      <p class="text-muted" style="margin-bottom:1.5rem">Check back soon — we update deals every weekend.</p>
+      <a href="{% url 'store:game_list' %}" class="btn btn--accent">Browse all games</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}<script type="module" src="{% static 'js/animations.js' %}"></script>{% endblock %}

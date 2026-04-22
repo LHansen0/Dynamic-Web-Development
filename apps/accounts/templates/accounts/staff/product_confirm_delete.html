@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Delete Product — Staff{% endblock %}
+{% block content %}
+<div class="container section" style="max-width:500px;margin:0 auto;text-align:center">
+  <div class="card-box">
+    <h2 style="margin-bottom:.75rem;font-size:1.2rem">Delete product</h2>
+    <p class="text-muted" style="margin-bottom:.5rem">You are about to permanently delete:</p>
+    <p style="font-family:var(--font-head);font-size:1rem;color:var(--danger-text);margin-bottom:1.5rem">{{ product.name }}</p>
+    <p class="text-muted" style="font-size:.85rem;margin-bottom:2rem">This cannot be undone. All associated data will be removed.</p>
+    <form method="POST" action="" style="display:flex;gap:.75rem;justify-content:center">
+      {% csrf_token %}
+      <a href="{% url 'accounts:staff_products' %}" class="btn btn--ghost">Cancel</a>
+      <button type="submit" class="btn btn--cta">Yes, delete it</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

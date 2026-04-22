@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Orders — Staff{% endblock %}
+{% block content %}
+<div class="container section">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem">
+    <div>
+      <p class="text-muted" style="font-size:.82rem;margin-bottom:.25rem"><a href="{% url 'accounts:staff_dashboard' %}">Dashboard</a> &rsaquo; Orders</p>
+      <h1 style="font-size:1.5rem">Orders</h1>
+    </div>
+  </div>
+
+  <!-- Status filter tabs -->
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem">
+    <a href="{% url 'accounts:staff_orders' %}" class="btn {% if not selected_status %}btn--accent{% else %}btn--ghost{% endif %}" style="padding:.4rem 1rem;font-size:.8rem">All</a>
+    {% for val, label in status_choices %}
+      <a href="?status={{ val }}" class="btn {% if selected_status == val %}btn--accent{% else %}btn--ghost{% endif %}" style="padding:.4rem 1rem;font-size:.8rem">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="card-box" style="padding:0;overflow:hidden">
+    <table style="width:100%;border-collapse:collapse;font-size:.88rem">
+      <thead>
+        <tr style="border-bottom:1px solid var(--border)">
+          <th style="padding:.9rem 1.25rem;text-align:left;font-family:var(--font-head);font-size:.72rem;color:var(--muted);font-weight:500">ORDER</th>
+          <th style="padding:.9rem 1rem;text-align:left;font-family:var(--font-head);font-size:.72rem;color:var(--muted);font-weight:500">CUSTOMER</th>
+          <th style="padding:.9rem 1rem;text-align:left;font-family:var(--font-head);font-size:.72rem;color:var(--muted);font-weight:500">DATE</th>
+          <th style="padding:.9rem 1rem;text-align:right;font-family:var(--font-head);font-size:.72rem;color:var(--muted);font-weight:500">TOTAL</th>
+          <th style="padding:.9rem 1rem;text-align:center;font-family:var(--font-head);font-size:.72rem;color:var(--muted);font-weight:500">STATUS</th>
+          <th style="padding:.9rem 1.25rem;text-align:right;font-family:var(--font-head);font-size:.72rem;color:var(--muted);font-weight:500">ACTION</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr style="border-bottom:1px solid var(--border);transition:background var(--ease)" onmouseover="this.style.background='rgba(255,255,255,.02)'" onmouseout="this.style.background='transparent'">
+            <td style="padding:.9rem 1.25rem;font-family:var(--font-head);font-size:.82rem">#{{ order.id|stringformat:"04d" }}</td>
+            <td style="padding:.9rem 1rem">
+              <p style="margin-bottom:.1rem">{{ order.full_name }}</p>
+              <p class="text-muted" style="font-size:.78rem">{{ order.email }}</p>
+            </td>
+            <td style="padding:.9rem 1rem;color:var(--muted);font-size:.82rem">{{ order.created_at|date:"d M Y" }}</td>
+            <td style="padding:.9rem 1rem;text-align:right;font-family:var(--font-head);color:var(--accent)">&pound;{{ order.total }}</td>
+            <td style="padding:.9rem 1rem;text-align:center">
+              <span style="font-size:.72rem;padding:.2rem .65rem;border-radius:99px;
+                {% if order.status == 'delivered' %}background:var(--success-bg);color:var(--success-text)
+                {% elif order.status == 'dispatched' %}background:#1a1a4a;color:#CECBF6
+                {% elif order.status == 'processing' %}background:#0c2240;color:#B5D4F4
+                {% elif order.status == 'cancelled' %}background:var(--danger-bg);color:var(--danger-text)
+                {% else %}background:var(--warning-bg);color:var(--warning-text){% endif %}">
+                {{ order.get_status_display }}
+              </span>
+            </td>
+            <td style="padding:.9rem 1.25rem;text-align:right">
+              <a href="{% url 'accounts:staff_order_detail' order.id %}" class="btn btn--ghost" style="padding:.3rem .8rem;font-size:.75rem">View</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" style="padding:2rem;text-align:center;color:var(--muted)">No orders found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — Evolution{% endblock %}
+{% block content %}
+<div class="container section">
+  <p class="text-muted" style="margin-bottom:1.5rem;font-size:.85rem">
+    <a href="{% url 'core:home' %}">Home</a> &rsaquo;
+    <a href="{% url 'cart:cart_detail' %}">Cart</a> &rsaquo; Checkout
+  </p>
+  <h1 class="section__title" style="font-size:1.6rem">Delivery details</h1>
+
+  <div class="cart-layout">
+    <div class="card-box">
+      <form method="POST" action="">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label>Full name</label>
+          <input type="text" name="full_name" placeholder="e.g. John Smith" autocomplete="name"
+            value="{{ form.full_name.value|default:'' }}" required>
+          {% if form.full_name.errors %}<p class="form-error">{{ form.full_name.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group">
+            <label>Email address</label>
+            <input type="email" name="email" placeholder="john@gmail.com" autocomplete="email"
+              value="{{ form.email.value|default:'' }}" required>
+            {% if form.email.errors %}<p class="form-error">{{ form.email.errors|join:", " }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>Phone <span class="text-muted" style="font-size:.78rem">(optional)</span></label>
+            <input type="tel" name="phone" placeholder="07700 900000" autocomplete="tel"
+              value="{{ form.phone.value|default:'' }}">
+            {% if form.phone.errors %}<p class="form-error">{{ form.phone.errors|join:", " }}</p>{% endif %}
+          </div>
+        </div>
+
+        <hr class="divider">
+        <p style="font-family:var(--font-head);font-size:.75rem;letter-spacing:.1em;color:var(--muted);margin-bottom:1rem">DELIVERY ADDRESS</p>
+
+        <div class="form-group">
+          <label>Address line 1</label>
+          <input type="text" name="address_line1" placeholder="42 Corporation Street" autocomplete="address-line1"
+            value="{{ form.address_line1.value|default:'' }}" required>
+          {% if form.address_line1.errors %}<p class="form-error">{{ form.address_line1.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label>Address line 2 <span class="text-muted" style="font-size:.78rem">(optional)</span></label>
+          <input type="text" name="address_line2" placeholder="Flat, apartment, suite..." autocomplete="address-line2"
+            value="{{ form.address_line2.value|default:'' }}">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" name="city" placeholder="Birmingham" autocomplete="address-level2"
+              value="{{ form.city.value|default:'' }}" required>
+            {% if form.city.errors %}<p class="form-error">{{ form.city.errors|join:", " }}</p>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>Postcode</label>
+            <input type="text" name="postcode" placeholder="B4 6QA" autocomplete="postal-code"
+              value="{{ form.postcode.value|default:'' }}" required style="text-transform:uppercase">
+            {% if form.postcode.errors %}<p class="form-error">{{ form.postcode.errors|join:", " }}</p>{% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--accent" style="width:100%;padding:.9rem;margin-top:.75rem">
+          Continue to payment &rarr;
+        </button>
+      </form>
+    </div>
+
+    <div class="cart-summary">
+      <h3 style="margin-bottom:1rem;font-family:var(--font-head);font-size:.9rem">Your order</h3>
+      {% for item in cart.get_items %}
+        <div style="display:flex;justify-content:space-between;margin-bottom:.5rem;font-size:.88rem">
+          <span class="text-muted">{{ item.product.name }} &times; {{ item.quantity }}</span>
+          <span>&pound;{{ item.subtotal }}</span>
+        </div>
+      {% endfor %}
+      <hr class="divider">
+      <div style="display:flex;justify-content:space-between;font-weight:600">
+        <span>Total</span>
+        <span style="color:var(--accent)">&pound;{{ cart.total_price|floatformat:2 }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block title %}Track Order — Evolution{% endblock %}
+
+{% block content %}
+<div class="container section" style="max-width:760px;margin:0 auto">
+  <h1 class="section__title">Track your order</h1>
+
+  {% if user.is_authenticated %}
+
+    {% if not order %}
+      <!-- Order list for logged-in users -->
+      <p class="text-muted" style="margin-bottom:1.5rem;font-size:.88rem">
+        Select an order below to see its live status.
+      </p>
+
+      {% if orders %}
+        {% for o in orders %}
+          <a href="{% url 'cart:order_tracking' %}?order_id={{ o.id }}"
+             style="text-decoration:none;display:block;margin-bottom:.9rem">
+            <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;transition:border-color var(--ease)"
+                 onmouseover="this.style.borderColor='var(--accent)'"
+                 onmouseout="this.style.borderColor='var(--border)'">
+              <div>
+                <p style="font-family:var(--font-head);font-size:.88rem;margin-bottom:.25rem">
+                  Order #{{ o.id|stringformat:"04d" }}
+                </p>
+                <p class="text-muted" style="font-size:.8rem">
+                  {{ o.created_at|date:"d M Y" }} &middot; {{ o.items.count }} item{{ o.items.count|pluralize }}
+                </p>
+              </div>
+              <div style="display:flex;align-items:center;gap:1rem">
+                <span style="font-family:var(--font-head);color:var(--accent)">&pound;{{ o.total }}</span>
+                <span style="font-size:.72rem;padding:.2rem .75rem;border-radius:99px;
+                  {% if o.status == 'delivered' %}background:var(--success-bg);color:var(--success-text)
+                  {% elif o.status == 'dispatched' %}background:#1a1a4a;color:#CECBF6
+                  {% elif o.status == 'processing' %}background:#0c2240;color:#B5D4F4
+                  {% elif o.status == 'cancelled' %}background:var(--danger-bg);color:var(--danger-text)
+                  {% else %}background:var(--warning-bg);color:var(--warning-text){% endif %}">
+                  {{ o.get_status_display }}
+                </span>
+                <span style="color:var(--accent);font-size:.82rem">&rsaquo;</span>
+              </div>
+            </div>
+          </a>
+        {% endfor %}
+      {% else %}
+        <div class="card-box" style="text-align:center;padding:3rem">
+          <p class="text-muted" style="margin-bottom:1.25rem">No orders yet.</p>
+          <a href="{% url 'store:game_list' %}" class="btn btn--accent">Browse games</a>
+        </div>
+      {% endif %}
+
+    {% else %}
+      <!-- Specific order detail -->
+      <a href="{% url 'cart:order_tracking' %}"
+         style="font-size:.85rem;color:var(--muted);display:inline-flex;align-items:center;gap:.35rem;margin-bottom:1.5rem;text-decoration:none"
+         onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">
+        &larr; All orders
+      </a>
+
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.75rem">
+          <div>
+            <h2 style="font-size:1.2rem;margin-bottom:.25rem">Order #{{ order.id|stringformat:"04d" }}</h2>
+            <p class="text-muted" style="font-size:.85rem">Placed {{ order.created_at|date:"d M Y \a\t H:i" }}</p>
+          </div>
+          <span style="font-size:.78rem;padding:.3rem 1rem;border-radius:99px;font-family:var(--font-head);
+            {% if order.status == 'delivered' %}background:var(--success-bg);color:var(--success-text)
+            {% elif order.status == 'dispatched' %}background:#1a1a4a;color:#CECBF6
+            {% elif order.status == 'processing' %}background:#0c2240;color:#B5D4F4
+            {% elif order.status == 'cancelled' %}background:var(--danger-bg);color:var(--danger-text)
+            {% else %}background:var(--warning-bg);color:var(--warning-text){% endif %}">
+            {{ order.get_status_display }}
+          </span>
+        </div>
+
+        <!-- Timeline -->
+        <div class="tracking-timeline" style="margin-bottom:2rem">
+
+          <div class="tracking-step {% if current_step >= 1 %}done{% endif %}">
+            <div class="tracking-dot">&#10003;</div>
+            <div class="tracking-content">
+              <div class="tracking-label">Order placed</div>
+              <div class="tracking-sub">{{ order.created_at|date:"d M Y, H:i" }}</div>
+            </div>
+          </div>
+
+          <div class="tracking-step {% if current_step > 2 %}done{% elif current_step == 2 %}active{% endif %}">
+            <div class="tracking-dot">&#9881;</div>
+            <div class="tracking-content">
+              <div class="tracking-label">Processing</div>
+              <div class="tracking-sub">Picking and packing your order</div>
+            </div>
+          </div>
+
+          <div class="tracking-step {% if current_step > 3 %}done{% elif current_step == 3 %}active{% endif %}">
+            <div class="tracking-dot">&#128666;</div>
+            <div class="tracking-content">
+              <div class="tracking-label">Dispatched</div>
+              <div class="tracking-sub">On its way to you</div>
+            </div>
+          </div>
+
+          <div class="tracking-step {% if current_step == 4 %}done active{% endif %}">
+            <div class="tracking-dot">&#127968;</div>
+            <div class="tracking-content">
+              <div class="tracking-label">Delivered</div>
+              <div class="tracking-sub">{{ order.postcode }}</div>
+            </div>
+          </div>
+
+          {% if order.status == 'cancelled' %}
+          <div class="tracking-step">
+            <div class="tracking-dot" style="border-color:var(--danger-text);color:var(--danger-text)">&#10005;</div>
+            <div class="tracking-content">
+              <div class="tracking-label" style="color:var(--danger-text)">Cancelled</div>
+              <div class="tracking-sub">Stock has been restored</div>
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+
+        <!-- Items -->
+        <hr class="divider">
+        <h3 style="font-size:.82rem;font-family:var(--font-head);letter-spacing:.08em;color:var(--muted);margin-bottom:1rem">ITEMS ORDERED</h3>
+        {% for item in order.items.all %}
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--border);font-size:.88rem">
+            <div style="display:flex;align-items:center;gap:.75rem">
+              {% if item.product and item.product.image %}
+                <img src="{{ item.product.image.url }}" style="width:40px;height:40px;object-fit:cover;border-radius:var(--radius);border:1px solid var(--border);flex-shrink:0">
+              {% else %}
+                <div style="width:40px;height:40px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);flex-shrink:0"></div>
+              {% endif %}
+              <span>{% if item.product %}{{ item.product.name }}{% else %}Product removed{% endif %} &times; {{ item.quantity }}</span>
+            </div>
+            <span style="font-weight:600">&pound;{{ item.subtotal }}</span>
+          </div>
+        {% endfor %}
+        <div style="display:flex;justify-content:flex-end;padding-top:.75rem">
+          <div style="text-align:right">
+            <p class="text-muted" style="font-size:.8rem;margin-bottom:.25rem">Order total</p>
+            <p style="font-family:var(--font-head);font-size:1.2rem;color:var(--accent)">&pound;{{ order.total }}</p>
+          </div>
+        </div>
+      </div>
+
+      {% if error %}
+        <div style="background:var(--danger-bg);color:var(--danger-text);padding:.75rem 1rem;border-radius:var(--radius);margin-top:1rem">{{ error }}</div>
+      {% endif %}
+
+    {% endif %}
+
+  {% else %}
+    <!-- Guest form -->
+    <p class="text-muted" style="margin-bottom:1.5rem;font-size:.88rem">
+      Enter your order number and the email address used at checkout.
+    </p>
+    <div class="card-box" style="margin-bottom:2rem">
+      <form method="POST" action="">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group" style="margin-bottom:0">
+            <label>Order number</label>
+            <input type="text" name="order_id" placeholder="e.g. 42" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.7rem 1rem;border-radius:var(--radius);font-size:.95rem;outline:none">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>Email address</label>
+            <input type="email" name="email" placeholder="used at checkout" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.7rem 1rem;border-radius:var(--radius);font-size:.95rem;outline:none">
+          </div>
+        </div>
+        <button type="submit" class="btn btn--accent" style="margin-top:1.25rem">Track order</button>
+      </form>
+    </div>
+
+    {% if error %}
+      <div style="background:var(--danger-bg);color:var(--danger-text);padding:.75rem 1rem;border-radius:var(--radius);margin-bottom:1.5rem">{{ error }}</div>
+    {% endif %}
+
+    {% if order %}
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.75rem">
+          <div>
+            <h2 style="font-size:1.2rem;margin-bottom:.25rem">Order #{{ order.id|stringformat:"04d" }}</h2>
+            <p class="text-muted" style="font-size:.85rem">Placed {{ order.created_at|date:"d M Y" }}</p>
+          </div>
+          <span style="font-size:.78rem;padding:.3rem 1rem;border-radius:99px;font-family:var(--font-head);
+            {% if order.status == 'delivered' %}background:var(--success-bg);color:var(--success-text)
+            {% elif order.status == 'dispatched' %}background:#1a1a4a;color:#CECBF6
+            {% elif order.status == 'processing' %}background:#0c2240;color:#B5D4F4
+            {% elif order.status == 'cancelled' %}background:var(--danger-bg);color:var(--danger-text)
+            {% else %}background:var(--warning-bg);color:var(--warning-text){% endif %}">
+            {{ order.get_status_display }}
+          </span>
+        </div>
+        <div class="tracking-timeline">
+          <div class="tracking-step {% if current_step >= 1 %}done{% endif %}">
+            <div class="tracking-dot">&#10003;</div>
+            <div class="tracking-content"><div class="tracking-label">Order placed</div><div class="tracking-sub">{{ order.created_at|date:"d M Y, H:i" }}</div></div>
+          </div>
+          <div class="tracking-step {% if current_step > 2 %}done{% elif current_step == 2 %}active{% endif %}">
+            <div class="tracking-dot">&#9881;</div>
+            <div class="tracking-content"><div class="tracking-label">Processing</div><div class="tracking-sub">Picking and packing your order</div></div>
+          </div>
+          <div class="tracking-step {% if current_step > 3 %}done{% elif current_step == 3 %}active{% endif %}">
+            <div class="tracking-dot">&#128666;</div>
+            <div class="tracking-content"><div class="tracking-label">Dispatched</div><div class="tracking-sub">On its way to you</div></div>
+          </div>
+          <div class="tracking-step {% if current_step == 4 %}done active{% endif %}">
+            <div class="tracking-dot">&#127968;</div>
+            <div class="tracking-content"><div class="tracking-label">Delivered</div><div class="tracking-sub">{{ order.postcode }}</div></div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+  {% endif %}
+</div>
+{% endblock %}

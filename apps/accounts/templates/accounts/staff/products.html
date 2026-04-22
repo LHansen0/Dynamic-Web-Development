@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Products &mdash; Staff{% endblock %}
+{% block content %}
+<div class="container section">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem">
+    <div>
+      <p class="text-muted" style="font-size:.82rem;margin-bottom:.25rem"><a href="{% url 'accounts:staff_dashboard' %}">Dashboard</a> &rsaquo; Products</p>
+      <h1 style="font-size:1.5rem">Products</h1>
+    </div>
+    <a href="{% url 'accounts:staff_product_add' %}" class="btn btn--accent">+ Add product</a>
+  </div>
+
+  <!-- Search + filter -->
+  <form method="GET" action="" style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.5rem">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search products&hellip" class="search-input" style="max-width:300px">
+    <select name="category" class="filter-select" style="width:auto" onchange="this.form.submit()">
+      <option value="">All categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn--ghost">Filter</button>
+    {% if query or selected_category %}<a href="{% url 'accounts:staff_products' %}" class="btn btn--ghost">Clear</a>{% endif %}
+  </form>
+
+  <!-- Product table -->
+  <div class="card-box" style="padding:0;overflow:hidden">
+    <table style="width:100%;border-collapse:collapse;font-size:.88rem">
+      <thead>
+        <tr style="border-bottom:1px solid var(--border)">
+          <th style="padding:.9rem 1.25rem;text-align:left;font-family:var(--font-head);font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:500">PRODUCT</th>
+          <th style="padding:.9rem 1rem;text-align:left;font-family:var(--font-head);font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:500">CATEGORY</th>
+          <th style="padding:.9rem 1rem;text-align:right;font-family:var(--font-head);font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:500">PRICE</th>
+          <th style="padding:.9rem 1rem;text-align:center;font-family:var(--font-head);font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:500">STOCK</th>
+          <th style="padding:.9rem 1rem;text-align:center;font-family:var(--font-head);font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:500">STATUS</th>
+          <th style="padding:.9rem 1.25rem;text-align:right;font-family:var(--font-head);font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:500">ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr style="border-bottom:1px solid var(--border);transition:background var(--ease)" onmouseover="this.style.background='rgba(255,255,255,.02)'" onmouseout="this.style.background='transparent'">
+            <td style="padding:.9rem 1.25rem">
+              <div style="display:flex;align-items:center;gap:.75rem">
+                {% if product.image %}
+                  <img src="{{ product.image.url }}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;border:1px solid var(--border)">
+                {% else %}
+                  <div style="width:40px;height:40px;background:var(--surface);border-radius:6px;flex-shrink:0;border:1px solid var(--border)"></div>
+                {% endif %}
+                <span style="font-weight:500">{{ product.name }}</span>
+              </div>
+            </td>
+            <td style="padding:.9rem 1rem;color:var(--muted)">{{ product.category.platform }}</td>
+            <td style="padding:.9rem 1rem;text-align:right;font-family:var(--font-head);color:var(--accent)">&pound;{{ product.current_price }}</td>
+            <td style="padding:.9rem 1rem;text-align:center">
+              <form method="POST" action="{% url 'accounts:staff_stock_update' product.id %}" style="display:inline-flex;gap:.3rem;align-items:center">
+                {% csrf_token %}
+                <input type="number" name="stock" value="{{ product.stock }}" min="0" style="width:58px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.3rem .4rem;border-radius:var(--radius);font-size:.82rem;text-align:center">
+                <button type="submit" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:.78rem;padding:.2rem .4rem">&#10003;</button>
+              </form>
+            </td>
+            <td style="padding:.9rem 1rem;text-align:center">
+              <span style="font-size:.72px;padding:.2rem .65rem;border-radius:99px;font-size:.72rem;
+                {% if not product.is_active %}background:var(--danger-bg);color:var(--danger-text)
+                {% elif product.is_on_sale %}background:rgba(255,69,0,.15);color:#FF4500
+                {% elif product.is_featured %}background:rgba(0,255,194,.1);color:var(--accent)
+                {% else %}background:var(--surface);color:var(--muted){% endif %}">
+                {% if not product.is_active %}Inactive{% elif product.is_on_sale %}On sale{% elif product.is_featured %}Featured{% else %}Active{% endif %}
+              </span>
+            </td>
+            <td style="padding:.9rem 1.25rem;text-align:right">
+              <div style="display:flex;justify-content:flex-end;gap:.5rem">
+                <a href="{% url 'accounts:staff_product_edit' product.id %}" class="btn btn--ghost" style="padding:.3rem .8rem;font-size:.75rem">Edit</a>
+                <a href="{% url 'accounts:staff_product_delete' product.id %}" class="btn btn--ghost" style="padding:.3rem .8rem;font-size:.75rem;border-color:var(--danger-text);color:var(--danger-text)">Delete</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" style="padding:2rem;text-align:center;color:var(--muted)">No products found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

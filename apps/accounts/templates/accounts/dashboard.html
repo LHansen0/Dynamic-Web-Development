@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}My Account — Evolution{% endblock %}
+{% block extra_css %}
+<style>
+.account-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1rem; margin-top:2rem; }
+.account-card {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg);
+  padding:1.25rem 1.5rem; display:flex; align-items:flex-start; gap:1rem;
+  text-decoration:none; color:inherit;
+  transition:border-color var(--ease), transform var(--ease);
+  cursor:pointer;
+}
+.account-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+.account-card-icon {
+  width:48px; height:48px; border-radius:12px;
+  background:rgba(0,255,194,.08); border:1px solid rgba(0,255,194,.15);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.account-card-icon svg { width:22px; height:22px; stroke:var(--accent); }
+.account-card-title { font-family:var(--font-head); font-size:.85rem; margin-bottom:.3rem; }
+.account-card-desc { font-size:.8rem; color:var(--muted); line-height:1.5; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container section">
+
+  <h1 style="font-size:1.8rem;margin-bottom:.25rem">Hello, {{ user.first_name|default:user.username }}</h1>
+  <p class="text-muted" style="font-size:.88rem;margin-bottom:0">{{ user.email }}</p>
+
+  <div class="account-grid">
+
+    <!-- Orders -->
+    <a href="{% url 'accounts:dashboard' %}#orders" class="account-card">
+      <div class="account-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+      </div>
+      <div>
+        <div class="account-card-title">Your orders</div>
+        <div class="account-card-desc">Track, view and manage your recent orders</div>
+      </div>
+    </a>
+
+    <!-- Login & Security -->
+    <a href="{% url 'accounts:edit_profile' %}" class="account-card">
+      <div class="account-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="account-card-title">Login &amp; security</div>
+        <div class="account-card-desc">Manage your username, email and password</div>
+      </div>
+    </a>
+
+    <!-- Address -->
+    <a href="{% url 'accounts:edit_address' %}" class="account-card">
+      <div class="account-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div>
+        <div class="account-card-title">Your addresses</div>
+        <div class="account-card-desc">Edit or update your delivery address</div>
+      </div>
+    </a>
+
+    <!-- Track order -->
+    <a href="{% url 'cart:order_tracking' %}" class="account-card">
+      <div class="account-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div>
+        <div class="account-card-title">Track an order</div>
+        <div class="account-card-desc">Check the live status of your deliveries</div>
+      </div>
+    </a>
+
+    <!-- Reviews -->
+    <a href="{% url 'reviews:review_list' %}" class="account-card">
+      <div class="account-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="account-card-title">Your reviews</div>
+        <div class="account-card-desc">See reviews you've left on products</div>
+      </div>
+    </a>
+
+    <!-- Contact support -->
+    <a href="{% url 'pages:contact' %}" class="account-card">
+      <div class="account-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="account-card-title">Contact support</div>
+        <div class="account-card-desc">Get help with orders, returns or questions</div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- Order history section -->
+  <div id="orders" style="margin-top:3rem">
+    <h2 style="font-size:1.2rem;margin-bottom:1.25rem">Order history</h2>
+    {% if orders %}
+      {% for order in orders %}
+        <div class="card-box" style="margin-bottom:1rem">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.75rem">
+            <div>
+              <p style="font-family:var(--font-head);font-size:.88rem;margin-bottom:.25rem">
+                Order #{{ order.id|stringformat:"04d" }}
+              </p>
+              <p class="text-muted" style="font-size:.82rem">
+                {{ order.created_at|date:"d M Y" }} &middot; {{ order.items.count }} item{{ order.items.count|pluralize }}
+              </p>
+              <!-- Show items inline -->
+              <div style="margin-top:.6rem;display:flex;flex-direction:column;gap:.2rem">
+                {% for item in order.items.all %}
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:.82rem;margin-bottom:.2rem">
+                    <span style="color:var(--muted)">
+                      {{ item.product.name|default:"Product" }} &times; {{ item.quantity }}
+                      <span style="color:var(--text)">&pound;{{ item.subtotal }}</span>
+                    </span>
+                    {% if order.status == 'delivered' and item.product %}
+                      {% if item.product.id not in reviewed_ids %}
+                        <a href="{% url 'reviews:add_review' item.product.slug %}" 
+                          style="font-size:.75rem;color:var(--accent);flex-shrink:0;margin-left:.75rem">
+                          Write a review
+                        </a>
+                      {% else %}
+                        <span style="font-size:.75rem;color:var(--success-text);">Reviewed</span>
+                      {% endif %}
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <p style="color:var(--accent);font-weight:700;font-family:var(--font-head);font-size:.95rem;margin-bottom:.4rem">
+                &pound;{{ order.total }}
+              </p>
+              <span style="font-size:.72rem;padding:.2rem .75rem;border-radius:99px;
+                {% if order.status == 'delivered' %}background:var(--success-bg);color:var(--success-text)
+                {% elif order.status == 'dispatched' %}background:#1a1a4a;color:#CECBF6
+                {% elif order.status == 'processing' %}background:#0c2240;color:#B5D4F4
+                {% elif order.status == 'cancelled' %}background:var(--danger-bg);color:var(--danger-text)
+                {% else %}background:var(--warning-bg);color:var(--warning-text){% endif %}">
+                {{ order.get_status_display }}
+              </span>
+              <div style="margin-top:.6rem">
+                <a href="{% url 'cart:order_tracking' %}?order_id={{ order.id }}"
+                   class="btn btn--ghost" style="padding:.35rem .9rem;font-size:.75rem">
+                  Track order
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="card-box" style="text-align:center;padding:2.5rem">
+        <p class="text-muted" style="margin-bottom:1.25rem">No orders yet.</p>
+        <a href="{% url 'store:game_list' %}" class="btn btn--accent">Start shopping</a>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
