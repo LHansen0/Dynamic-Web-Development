@@ -3,7 +3,6 @@
 ## Quick start
 
 ```bash
-cd evolution
 python -m venv venv
 venv\Scripts\activate          # Windows
 pip install -r requirements.txt
@@ -21,11 +20,8 @@ STRIPE_SECRET_KEY=sk_test_your_key_here
 EMAIL_HOST_USER=your.gmail@gmail.com
 EMAIL_HOST_PASSWORD=xxxx xxxx xxxx xxxx
 DEFAULT_FROM_EMAIL=your.gmail@gmail.com
+GROQ_API_KEY=gsk_your_api_key
 ```
-
-Gmail setup: Google Account > Security > 2-Step Verification > App passwords > Create one called "Evolution Django"
-
-Stripe keys: dashboard.stripe.com/test/apikeys
 
 ## Run
 
