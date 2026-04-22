@@ -1,4 +1,4 @@
-# Evolution Gaming Store v2
+# Evolution Gaming Store
 
 ## Quick start
 
